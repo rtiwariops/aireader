@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .services import paper_store, ollama_service
-from .routers import papers, analysis, qa
+from .routers import papers, analysis, qa, search
 from .config import settings
 from .models.schemas import ConfigResponse
 
@@ -26,6 +26,7 @@ app.add_middleware(
 app.include_router(papers.router)
 app.include_router(analysis.router)
 app.include_router(qa.router)
+app.include_router(search.router)
 
 
 @app.get("/api/v1/config", response_model=ConfigResponse)

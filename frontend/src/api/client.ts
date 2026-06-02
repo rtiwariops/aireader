@@ -1,6 +1,29 @@
-import type { PaperMeta, PaperDetail, ConfigResponse, LLMProvider, ChunkResult } from '../types'
+import type { PaperMeta, PaperDetail, ConfigResponse, LLMProvider, ChunkResult, ArxivResult } from '../types'
 
 const BASE = '/api/v1'
+
+export async function searchArxiv(query: string, maxResults = 12): Promise<ArxivResult[]> {
+  const res = await fetch(`${BASE}/search?q=${encodeURIComponent(query)}&max_results=${maxResults}`)
+  if (!res.ok) throw new Error(await res.text())
+  return res.json()
+}
+
+export async function importPaper(paper: ArxivResult): Promise<PaperMeta> {
+  const res = await fetch(`${BASE}/papers/import`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      pdf_url: paper.pdf_url,
+      title: paper.title,
+      authors: paper.authors,
+      abstract: paper.abstract,
+      arxiv_id: paper.arxiv_id,
+    }),
+  })
+  if (!res.ok) throw new Error(await res.text())
+  const data = await res.json()
+  return { ...data, filename: `${paper.arxiv_id}.pdf`, upload_time: new Date().toISOString() }
+}
 
 export async function uploadPaper(file: File): Promise<PaperMeta> {
   const form = new FormData()

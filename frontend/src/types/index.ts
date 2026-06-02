@@ -47,6 +47,17 @@ export interface ConfigResponse {
   default_provider: string
 }
 
+export interface ArxivResult {
+  arxiv_id: string
+  title: string
+  authors: string[]
+  abstract: string
+  published: string
+  pdf_url: string
+  arxiv_url: string
+  categories: string[]
+}
+
 export type CriticalDimension =
   | 'assumptions'
   | 'reproducibility'

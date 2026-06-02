@@ -2,19 +2,21 @@
 
 **Deep research paper reading, powered by AI.**
 
-Upload any PDF research paper and get instant AI-generated summaries, ask questions, get contextual explanations, and run critical analysis — all in one clean web interface. Works fully offline with local models via Ollama, or connect to Claude or OpenAI for cloud-powered analysis.
+Search arXiv, upload any PDF, and get instant AI-generated summaries, ask questions, get contextual explanations, and run critical analysis — all in one clean web interface. Works fully offline with local models via Ollama, or connect to Claude or OpenAI for cloud-powered analysis.
 
 ---
 
 ## Features
 
-- **Auto-summary** — TL;DR, key contributions, methodology, results, limitations, and future work generated on upload
+- **arXiv search** — Search papers by topic, title, or author and import directly into your library
+- **PDF upload** — Drag and drop any local PDF
+- **Auto-summary** — TL;DR, key contributions, methodology, results, limitations, and future work
 - **RAG Q&A** — Ask anything about the paper; answers are grounded in retrieved passages with source references
 - **Explain any term** — Select any text in the PDF and get a contextual explanation instantly
 - **Critical analysis** — AI-driven critique across six dimensions: assumptions, reproducibility, statistical validity, missing baselines, scope, and novelty
 - **Offline-first** — Works fully without internet using Ollama local models (Llama 3, Mistral, Phi-3, etc.)
 - **Model switcher** — Switch between Ollama, Claude, or OpenAI without leaving the reader
-- **Paper library** — Upload and revisit multiple papers with persistent Q&A sessions
+- **Paper library** — Revisit papers with persistent Q&A session history
 
 ---
 
@@ -43,7 +45,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) — drop in a PDF and start reading.
+Open [http://localhost:5173](http://localhost:5173) — search arXiv or drop in a PDF and start reading.
 
 ---
 
@@ -94,11 +96,109 @@ Any model available via `ollama pull` works. Recommended:
 
 ---
 
+## Use Without Installing — Copy-Paste Prompts
+
+Don't want to run the app? Copy the paper text from any PDF (Ctrl+A in a PDF viewer) and paste it with these prompts into ChatGPT, Claude, Grok, or any AI chat.
+
+---
+
+### Prompt 1: Full Paper Summary
+
+```
+You are an expert research paper analyst. Read the following paper and produce a structured summary:
+
+TLDR: (2-3 sentences, accessible to a non-specialist technical reader)
+KEY_CONTRIBUTIONS:
+- (what is genuinely new, 3-5 bullet points)
+METHODOLOGY: (what approach or method is used)
+RESULTS: (key findings, quantitative where possible)
+LIMITATIONS: (what the authors acknowledge, or what you observe)
+FUTURE_WORK: (directions suggested or implied)
+
+Be precise. Only use information from the paper — do not add outside knowledge.
+
+[PASTE PAPER TEXT HERE]
+```
+
+---
+
+### Prompt 2: Ask a Question About the Paper
+
+```
+You are a research assistant helping me understand a specific academic paper.
+Answer my question using ONLY the text below. If the answer is not in the text, say so explicitly.
+Cite which section your answer comes from.
+
+Paper text:
+[PASTE PAPER TEXT HERE]
+
+My question: [YOUR QUESTION HERE]
+```
+
+---
+
+### Prompt 3: Explain a Term or Passage
+
+```
+I am reading this research paper: "[PAPER TITLE]"
+
+I selected this passage: "[PASTE SELECTED TEXT]"
+
+Explain what this means in the context of this paper.
+- If it is a technical term, define it
+- If it is a claim or result, explain what it means and why it matters
+- Keep the explanation under 150 words
+- Write for someone with a graduate-level background in a related field
+```
+
+---
+
+### Prompt 4: Critical Analysis
+
+```
+You are performing a critical analysis of this research paper.
+
+Analyze it along this dimension: [CHOOSE ONE: assumptions / reproducibility / statistical validity / missing baselines / scope / novelty]
+
+For your chosen dimension:
+STRENGTHS:
+- (what works well)
+WEAKNESSES:
+- (specific gaps, issues, or concerns)
+VERDICT: (1-2 sentence overall assessment)
+
+Be specific — cite sections and claims. Do not fabricate.
+
+Paper text:
+[PASTE PAPER TEXT HERE]
+```
+
+---
+
+### Prompt 5: Compare Two Papers
+
+```
+You are a research analyst. Compare these two papers:
+
+PAPER A: [PASTE PAPER A TEXT OR SUMMARY]
+PAPER B: [PASTE PAPER B TEXT OR SUMMARY]
+
+Compare them on:
+PROBLEM: (what problem each solves)
+APPROACH: (how each approaches the problem)
+RESULTS: (how the results compare)
+NOVELTY: (what each contributes that the other does not)
+VERDICT: (which approach is stronger, and why)
+```
+
+---
+
 ## Architecture
 
 ```
 backend/   Python + FastAPI
   ├── PDF parsing      PyMuPDF
+  ├── arXiv search     arXiv Atom API (no key required)
   ├── Embeddings       sentence-transformers (all-MiniLM-L6-v2, local)
   ├── Vector store     ChromaDB (local file-based)
   ├── Metadata store   SQLite
